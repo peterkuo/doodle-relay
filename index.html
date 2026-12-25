@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="doodle-relay — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Doodle Relay — Draw any prompt in at most 10 strokes; pack the animated 2x replay into a tiny URL hash for friends to guess and counter-draw.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="doodle-relay">
-  <meta property="og:description" content="doodle-relay — a simple offline counter for phones, tablets and desktops.">
-  <title>doodle-relay</title>
+  <meta property="og:title" content="Doodle Relay">
+  <meta property="og:description" content="Draw in 10 strokes, pack the animated 2x replay into a tiny URL hash, and challenge friends to guess and draw back.">
+  <title>Doodle Relay</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./prompts.js"></script>
+  <script defer src="./codec.js"></script>
+  <script defer src="./audio.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,25 +27,240 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">doodle-relay</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong data-text="appTitle">Doodle Relay</strong>
+        <span class="meta-inline" dir="ltr">
+          <small id="version">v001 · Beta</small>
+          <span class="byline">by TaiOne</span>
+        </span>
+      </div>
+      <div class="top-controls">
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Sound on" aria-pressed="false">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <div id="bannerError" class="banner-error" role="alert" hidden>
+      <span data-text="invalidLink">This doodle link looks incomplete or corrupted.</span>
+      <button id="dismissErrorBtn" class="text-btn" type="button" data-text="newDrawing">Draw Another</button>
+    </div>
+
+    <!-- DRAW MODE -->
+    <section id="drawView" class="panel" aria-label="Draw mode">
+      <div class="prompt-card">
+        <div class="prompt-head">
+          <div class="prompt-badges">
+            <span id="drawRoundBadge" class="round-badge" dir="ltr">#1</span>
+            <select id="categorySelect" class="cat-select" aria-label="Category">
+              <option value="all" data-text="catAll">All</option>
+              <option value="life" data-text="catLife">Daily Life</option>
+              <option value="food" data-text="catFood">Food</option>
+              <option value="animal" data-text="catAnimal">Animals</option>
+              <option value="idiom" data-text="catIdiom">Idioms</option>
+            </select>
+          </div>
+          <div class="prompt-actions">
+            <button id="shuffleBtn" class="chip-btn" type="button">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+              <span data-text="shufflePrompt">Random</span>
+            </button>
+            <button id="customToggleBtn" class="chip-btn" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              <span data-text="customPromptToggle">Custom</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="builtinPromptRow" class="prompt-display">
+          <span class="prompt-label" data-text="promptLabel">Prompt</span>
+          <strong id="promptText" class="prompt-word">Bubble tea</strong>
+        </div>
+
+        <div id="customPromptRow" class="custom-inputs" hidden>
+          <input id="customPromptInput" type="text" maxlength="24" autocomplete="off" data-placeholder="customPlaceholder" placeholder="Type a word (max 24 chars)">
+          <input id="customClueInput" type="text" maxlength="28" autocomplete="off" data-placeholder="cluePlaceholder" placeholder="Optional clue (max 28 chars)">
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage-meta">
+          <div id="strokePips" class="stroke-pips" aria-hidden="true"></div>
+          <span id="strokeCounter" class="stroke-counter" dir="ltr">0 / 10</span>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="drawCanvas" width="480" height="360"></canvas>
+          <div id="canvasOverlayMsg" class="canvas-hint-overlay" data-text="canvasHint">Draw in up to 10 strokes. Your strokes animate at 2× speed for friends to guess.</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tool-group" role="group" aria-label="Colors">
+          <button id="color0" class="swatch active" type="button" data-color="0" aria-label="Ink" aria-pressed="true"><span class="dot"></span></button>
+          <button id="color1" class="swatch" type="button" data-color="1" aria-label="Vermilion" aria-pressed="false"><span class="dot"></span></button>
+          <button id="color2" class="swatch" type="button" data-color="2" aria-label="Cobalt" aria-pressed="false"><span class="dot"></span></button>
+          <button id="color3" class="swatch" type="button" data-color="3" aria-label="Ochre" aria-pressed="false"><span class="dot"></span></button>
+        </div>
+
+        <div class="tool-group" role="group" aria-label="Brush size">
+          <button id="width0" class="size-btn" type="button" data-width="0" aria-label="Fine" aria-pressed="false"><span class="nib nib-s"></span></button>
+          <button id="width1" class="size-btn active" type="button" data-width="1" aria-label="Medium" aria-pressed="true"><span class="nib nib-m"></span></button>
+          <button id="width2" class="size-btn" type="button" data-width="2" aria-label="Bold" aria-pressed="false"><span class="nib nib-l"></span></button>
+        </div>
+
+        <div class="tool-group tool-actions">
+          <button id="undoBtn" class="tool-btn" type="button" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
+            <span data-text="undo">Undo</span>
+          </button>
+          <button id="clearBtn" class="tool-btn danger-soft" type="button" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+            <span id="clearBtnLabel" data-text="clear">Clear</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="primary-actions">
+        <button id="previewBtn" class="btn-secondary" type="button" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span data-text="previewReplay">Preview 2×</span>
+        </button>
+        <button id="shareBtn" class="btn-primary" type="button" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+          <span data-text="packAndShare">Pack &amp; Share Link</span>
+        </button>
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <!-- SHARE READY PANEL -->
+    <section id="shareView" class="panel" aria-label="Share link" hidden>
+      <div class="share-head">
+        <span id="shareRoundBadge" class="round-badge" dir="ltr">#1</span>
+        <h1 class="view-title" data-text="shareTitle">Your doodle is packed!</h1>
+      </div>
+      <p class="view-desc" data-text="shareDesc">Answer is obfuscated in the link. No server upload—everything stays inside the URL.</p>
+
+      <div class="canvas-frame canvas-preview-frame">
+        <canvas id="shareCanvas" width="480" height="360"></canvas>
+      </div>
+
+      <div class="codec-stats" id="codecStats"></div>
+
+      <div class="share-box">
+        <input id="shareUrlInput" type="text" readonly dir="ltr" aria-label="Share URL">
+        <button id="copyLinkBtn" class="btn-primary" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span data-text="copyLink">Copy Link</span>
+        </button>
+      </div>
+
+      <div class="secondary-row">
+        <button id="shareCardBtn" class="btn-secondary" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span data-text="downloadCard">Save PNG</span>
+        </button>
+        <button id="testGuessBtn" class="btn-secondary" type="button" data-text="openAsGuess">Test Guessing</button>
+        <button id="drawAnotherBtn" class="btn-secondary" type="button" data-text="newDrawing">Draw Another</button>
+      </div>
+    </section>
+
+    <!-- GUESS & RESULT VIEW -->
+    <section id="guessView" class="panel" aria-label="Guess mode" hidden>
+      <div class="share-head">
+        <span id="guessRoundBadge" class="round-badge" dir="ltr">#1</span>
+        <h1 id="guessHeading" class="view-title" data-text="guessTitle">Watch &amp; Guess!</h1>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage-meta">
+          <span id="replayProgress" class="stroke-counter" dir="ltr">0 / 0</span>
+          <div class="replay-controls">
+            <button id="speedBtn" class="chip-btn speed-chip" type="button" dir="ltr">2×</button>
+            <button id="replayBtn" class="chip-btn" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              <span data-text="replay">Replay</span>
+            </button>
+          </div>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="replayCanvas" width="480" height="360"></canvas>
+        </div>
+      </div>
+
+      <div id="guessActiveBox" class="guess-box">
+        <div class="guess-meta-line">
+          <span id="guessInfoText" class="guess-info"></span>
+          <span id="attemptsBadge" class="attempts-badge" dir="ltr"></span>
+        </div>
+
+        <div id="guessModeTabs" class="mode-tabs" role="tablist">
+          <button id="tabChoicesBtn" class="tab-btn active" type="button" role="tab" aria-selected="true" data-text="tabChoices">4 Choices</button>
+          <button id="tabTypeBtn" class="tab-btn" type="button" role="tab" aria-selected="false" data-text="tabType">Type Guess</button>
+        </div>
+
+        <div id="choicesGrid" class="choices-grid">
+          <button id="choice0" class="choice-btn" type="button"></button>
+          <button id="choice1" class="choice-btn" type="button"></button>
+          <button id="choice2" class="choice-btn" type="button"></button>
+          <button id="choice3" class="choice-btn" type="button"></button>
+        </div>
+
+        <form id="typeGuessForm" class="type-form" hidden>
+          <input id="guessInput" type="text" maxlength="40" autocomplete="off" data-placeholder="typePlaceholder" placeholder="Enter your guess">
+          <button class="btn-primary" type="submit" data-text="submitGuess">Guess</button>
+        </form>
+
+        <div class="guess-footer-row">
+          <button id="hintBtn" class="text-btn" type="button" data-text="showHint">Hint</button>
+          <span id="guessFeedback" class="guess-feedback" role="status"></span>
+          <button id="giveUpBtn" class="text-btn" type="button" data-text="giveUp">Reveal Answer</button>
+        </div>
+      </div>
+
+      <div id="resultBox" class="result-box" hidden>
+        <div class="result-head">
+          <h2 id="resultTitle" class="result-title">Spot on!</h2>
+          <p class="result-answer-line"><span data-text="answerWas">Answer</span>: <strong id="resultAnswer"></strong></p>
+          <p id="resultStats" class="result-stats"></p>
+        </div>
+        <div class="primary-actions result-actions">
+          <button id="resultCardBtn" class="btn-secondary" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span data-text="downloadCard">Save PNG</span>
+          </button>
+          <button id="counterDrawBtn" class="btn-primary" type="button" data-text="counterDraw">Draw Back &amp; Relay!</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
+    <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
     </form>
+
+    <section class="help-section">
+      <h3 data-text="helpGameTitle">How to play</h3>
+      <p data-text="helpGameBody"></p>
+      <div class="help-stats">
+        <span data-text="statsLabel">Drawn / Guessed</span>
+        <strong id="helpStatsValue" dir="ltr">0 / 0</strong>
+      </div>
+    </section>
+
+    <details id="recentDetails" class="help-details">
+      <summary data-text="recentTitle">Recent relays</summary>
+      <ul id="recentList" class="recent-list"></ul>
+    </details>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>

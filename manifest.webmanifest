@@ -1,6 +1,6 @@
 {
-  "name": "doodle-relay",
-  "short_name": "doodle-relay",
+  "name": "Doodle Relay",
+  "short_name": "Doodle Relay",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

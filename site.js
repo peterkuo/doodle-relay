@@ -1,7 +1,8 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Preserve any active drawing or guessing session before applying an update reload.
 function canApplyUpdate() {
+  if (typeof isWorkInProgress === 'function') return !isWorkInProgress();
   return count === 0;
 }
 
