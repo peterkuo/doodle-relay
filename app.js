@@ -1,6 +1,6 @@
 'use strict';
 
-// Doodle Relay v001 · Beta — Main Application Controller
+// Doodle Relay v002 · Beta — Main Application Controller
 const el = id => document.getElementById(id);
 
 const STORAGE_LANG_KEY = 'doodle-relay.language';
@@ -14,7 +14,8 @@ const CHOICE_IDS = ['choice0', 'choice1', 'choice2', 'choice3'];
 const MAX_STROKES = DoodleCodec.MAX_STROKES;
 const CW = DoodleCodec.CANVAS_W;
 const CH = DoodleCodec.CANVAS_H;
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS_CHOICES = 2;
+const MAX_ATTEMPTS_CUSTOM = 3;
 
 // ---- Language setup ----
 const languageSelect = el('language');
@@ -103,6 +104,8 @@ let clearConfirmTimer = null;
 let lastClearArmed = false;
 let lastEncoded = null;
 let lastShareUrl = '';
+let lastShareLabel = '';
+let lastCountedHash = '';
 let lastDrawTime = 0;
 let lastPoint = null;
 let toastTimer = null;
@@ -115,7 +118,8 @@ let replayRunning = false;
 let replayPreviewingDraw = false;
 let guessModeTab = 'choices'; // 'choices' | 'type'
 let guessChoices = [];
-let guessAttemptsLeft = MAX_ATTEMPTS;
+let choicesRevealed = false;
+let guessAttemptsLeft = MAX_ATTEMPTS_CHOICES;
 let guessSolved = false;
 let guessFailed = false;
 let guessHintShown = false;
@@ -220,13 +224,25 @@ function renderAllStrokes(ctx, list) {
   for (const s of list) drawSmoothStroke(ctx, s);
 }
 
-// ---- Toast feedback ----
+// ---- Toast feedback (R098 Top Layer popover when supported) ----
 function showToast(msg) {
   const node = el('toast');
   node.textContent = msg;
+  if (typeof node.showPopover === 'function') {
+    try {
+      if (!node.matches(':popover-open')) node.showPopover();
+    } catch {}
+  }
   node.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => node.classList.remove('show'), 1850);
+  toastTimer = setTimeout(() => {
+    node.classList.remove('show');
+    if (typeof node.hidePopover === 'function') {
+      try {
+        if (node.matches(':popover-open')) node.hidePopover();
+      } catch {}
+    }
+  }, 1850);
 }
 
 // ---- Stroke indicator pips ----
@@ -239,12 +255,21 @@ for (let i = 0; i < MAX_STROKES; i++) {
   pipNodes.push(d);
 }
 
+function updatePreviewButton() {
+  const btn = el('previewBtn');
+  const label = el('previewBtnLabel');
+  btn.setAttribute('aria-pressed', String(replayPreviewingDraw));
+  label.textContent = replayPreviewingDraw ? t('stopPreview') : t('previewReplay');
+}
+
 function updateDrawControls() {
   const used = strokes.length;
+  const warn = used === MAX_STROKES - 1;
   const full = used >= MAX_STROKES;
   for (let i = 0; i < MAX_STROKES; i++) {
     const p = pipNodes[i];
-    p.classList.toggle('used', i < used && !full);
+    p.classList.toggle('used', i < used && !warn && !full);
+    p.classList.toggle('warn', i < used && warn);
     p.classList.toggle('limit', i < used && full);
   }
   el('strokeCounter').textContent = used + ' / ' + MAX_STROKES;
@@ -254,6 +279,7 @@ function updateDrawControls() {
   el('previewBtn').disabled = used === 0;
   el('shareBtn').disabled = used === 0;
   el('drawRoundBadge').textContent = '#' + round;
+  updatePreviewButton();
   if (!lastClearArmed) {
     el('clearBtnLabel').textContent = t('clear');
     el('clearBtn').classList.remove('confirming');
@@ -325,6 +351,11 @@ function startDrawing(e) {
   if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
   if (drawingPointerId !== null) return;
   DoodleAudio.unlock();
+  if (replayPreviewingDraw || replayRunning) {
+    stopReplay();
+    renderAllStrokes(drawCtx, strokes);
+    updatePreviewButton();
+  }
   if (strokes.length >= MAX_STROKES) {
     showToast(t('strokeLimitReached'));
     DoodleAudio.playWrong();
@@ -361,7 +392,11 @@ function moveDrawing(e) {
 
   // Keep memory bounded even for super long continuous scribbles
   if (activeStroke.points.length > 800) {
-    activeStroke.points = DoodleCodec.simplifyRDP(activeStroke.points, 1.2);
+    let simplified = DoodleCodec.simplifyRDP(activeStroke.points, 1.2);
+    if (simplified.length > 700) {
+      simplified = DoodleCodec.simplifyRDP(activeStroke.points, 2.2);
+    }
+    activeStroke.points = simplified;
   }
   renderAllStrokes(drawCtx, strokes);
   drawSmoothStroke(drawCtx, activeStroke);
@@ -379,6 +414,9 @@ function endDrawing(e) {
   if (finished.points.length > 0 && strokes.length < MAX_STROKES) {
     strokes.push(finished);
     DoodleAudio.playStrokeEnd(strokes.length - 1);
+    if (strokes.length === MAX_STROKES - 1) {
+      showToast(t('lastStrokeWarn'));
+    }
   }
   renderAllStrokes(drawCtx, strokes);
   updateDrawControls();
@@ -474,15 +512,34 @@ el('previewBtn').onclick = () => {
   if (replayPreviewingDraw) {
     stopReplay();
     renderAllStrokes(drawCtx, strokes);
+    updatePreviewButton();
     return;
   }
   replayPreviewingDraw = true;
-  animateStrokes(drawCtx, strokes, 2, null, () => {
+  updatePreviewButton();
+  animateStrokes(drawCtx, strokes, () => 2, null, () => {
     replayPreviewingDraw = false;
+    updatePreviewButton();
   });
 };
 
 // ---- Packing & Sharing ----
+function canNativeShare() {
+  return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+}
+
+function updateSharePrimaryButton() {
+  const label = el('copyLinkBtnLabel');
+  if (!label) return;
+  label.textContent = canNativeShare() ? t('shareRelay') : t('copyInviteLink');
+}
+
+function buildInviteMessage(strokeCount, roundNum) {
+  return t('inviteText')
+    .replace('{strokes}', String(strokeCount))
+    .replace('{round}', String(roundNum));
+}
+
 function buildShareUrl(hash) {
   const base = location.href.split('#')[0];
   return base + '#d=' + hash;
@@ -494,13 +551,26 @@ function addRecent(entry) {
   renderRecentList();
 }
 
+function recordDrawnIfNeeded() {
+  if (!lastEncoded || lastEncoded.hash === lastCountedHash) return;
+  lastCountedHash = lastEncoded.hash;
+  appState.drawnCount += 1;
+  addRecent({
+    hash: lastEncoded.hash,
+    label: lastShareLabel,
+    round,
+    strokes: lastEncoded.strokeCount,
+    ts: Date.now()
+  });
+  updateHelpStats();
+}
+
 function renderCodecStats(meta) {
   const box = el('codecStats');
   box.textContent = '';
   const items = [
     `${meta.strokeCount} / ${MAX_STROKES} ${t('strokesUsed')}`,
-    `${t('statEncoded')}: ${meta.chars} ch (${meta.bytes} B)`,
-    `${t('statSaved')}: ${meta.ratio}% (${meta.rawPoints}→${meta.simplifiedPoints})`
+    t('statNoServer').replace('{chars}', String(meta.chars))
   ];
   for (const label of items) {
     const span = document.createElement('span');
@@ -541,21 +611,12 @@ el('shareBtn').onclick = () => {
     });
     lastEncoded = encoded;
     lastShareUrl = buildShareUrl(encoded.hash);
+    lastShareLabel = isCustom ? customText : promptTextFor(promptId, pair);
     el('shareRoundBadge').textContent = '#' + round;
     el('shareUrlInput').value = lastShareUrl;
     renderAllStrokes(shareCtx, strokes);
     renderCodecStats(encoded);
-
-    appState.drawnCount += 1;
-    const labelText = isCustom ? customText : promptTextFor(promptId, pair);
-    addRecent({
-      hash: encoded.hash,
-      label: labelText,
-      round,
-      strokes: encoded.strokeCount,
-      ts: Date.now()
-    });
-    updateHelpStats();
+    updateSharePrimaryButton();
     DoodleAudio.playPackSuccess();
     switchView('share');
   } catch {
@@ -599,10 +660,32 @@ function fallbackCopy(str) {
   }
 }
 
-el('copyLinkBtn').onclick = () => {
+el('copyLinkBtn').onclick = async () => {
   DoodleAudio.unlock();
   DoodleAudio.playClick(560);
-  if (lastShareUrl) copyText(lastShareUrl);
+  if (!lastShareUrl || !lastEncoded) return;
+  const invite = buildInviteMessage(lastEncoded.strokeCount, round);
+  if (canNativeShare()) {
+    try {
+      await navigator.share({
+        title: t('appTitle'),
+        text: invite,
+        url: lastShareUrl
+      });
+      recordDrawnIfNeeded();
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  recordDrawnIfNeeded();
+  copyText(invite + '\n' + lastShareUrl);
+};
+
+el('backToEditBtn').onclick = () => {
+  DoodleAudio.unlock();
+  DoodleAudio.playClick(460);
+  switchView('draw');
 };
 
 el('shareUrlInput').onclick = () => {
@@ -626,9 +709,11 @@ el('dismissErrorBtn').onclick = () => {
 };
 
 function startNewDraw(nextRound) {
-  round = Math.max(1, Math.min(99, nextRound));
+  round = Math.max(1, Math.min(255, nextRound));
   strokes = [];
   isCustom = false;
+  lastEncoded = null;
+  lastShareUrl = '';
   el('customPromptInput').value = '';
   el('customClueInput').value = '';
   promptId = pickRandomPrompt(promptId);
@@ -664,7 +749,7 @@ function stopReplay() {
   DoodleAudio.stopScratch();
 }
 
-function animateStrokes(ctx, list, speed, progressEl, onDone) {
+function animateStrokes(ctx, list, speedOrGetter, progressEl, onDone) {
   stopReplay();
   if (!list || list.length === 0) {
     renderPaper(ctx);
@@ -681,9 +766,8 @@ function animateStrokes(ctx, list, speed, progressEl, onDone) {
     return;
   }
 
+  const getSpeed = typeof speedOrGetter === 'function' ? speedOrGetter : () => speedOrGetter;
   const meta = list.map(buildStrokeLengths);
-  const basePxPerSec = 360 * speed; // 1x ~ 360px/s, 2x ~ 720px/s, 4x ~ 1440px/s
-  const gapMs = Math.max(45, 220 / speed);
 
   let sIdx = 0;
   let dist = 0;
@@ -698,6 +782,10 @@ function animateStrokes(ctx, list, speed, progressEl, onDone) {
     if (!replayRunning) return;
     const dt = Math.min(64, Math.max(0, ts - prevTs));
     prevTs = ts;
+
+    const currentSpeed = Math.max(0.5, getSpeed());
+    const basePxPerSec = 360 * currentSpeed; // 1x ~ 360px/s, 2x ~ 720px/s, 4x ~ 1440px/s
+    const gapMs = Math.max(45, 220 / currentSpeed);
 
     if (pauseLeft > 0) {
       pauseLeft -= dt;
@@ -773,13 +861,28 @@ function renderGuessUI() {
   let infoLine = replayData.isCustom
     ? t('guessCustomNote')
     : t('guessHint');
-  if (replayData.clue) {
-    infoLine += ' · ' + replayData.clue;
-  } else if (guessHintShown) {
-    infoLine += ' · ' + catLabel(replayData.catIdx) + ' · ' + hintStr;
-  } else if (replayData.isCustom) {
-    infoLine += ' · ' + hintStr;
+
+  let hasMoreHint = false;
+  if (replayData.isCustom) {
+    if (replayData.clue) {
+      infoLine += ' · ' + replayData.clue;
+      if (guessHintShown && hintStr) {
+        infoLine += ' · ' + hintStr;
+      } else if (hintStr) {
+        hasMoreHint = true;
+      }
+    } else if (hintStr) {
+      // Custom prompt without clue already shows length hint; no misleading category hint.
+      infoLine += ' · ' + hintStr;
+    }
+  } else {
+    if (guessHintShown) {
+      infoLine += ' · ' + catLabel(replayData.catIdx) + (hintStr ? ' · ' + hintStr : '');
+    } else {
+      hasMoreHint = true;
+    }
   }
+
   el('guessInfoText').textContent = infoLine;
   el('attemptsBadge').textContent = guessAttemptsLeft + ' ' + t('attemptsLeft');
 
@@ -792,7 +895,10 @@ function renderGuessUI() {
   el('tabTypeBtn').classList.toggle('active', guessModeTab === 'type');
   el('tabTypeBtn').setAttribute('aria-selected', String(guessModeTab === 'type'));
 
-  el('choicesGrid').hidden = replayData.isCustom || guessModeTab !== 'choices';
+  const showChoiceTab = !replayData.isCustom && guessModeTab === 'choices';
+  const waitForReplay = showChoiceTab && !choicesRevealed;
+  el('choicesCurtain').hidden = !waitForReplay;
+  el('choicesGrid').hidden = !showChoiceTab || waitForReplay;
   el('typeGuessForm').hidden = !replayData.isCustom && guessModeTab !== 'type';
 
   if (!replayData.isCustom) {
@@ -811,7 +917,7 @@ function renderGuessUI() {
 
   el('guessActiveBox').hidden = guessSolved || guessFailed;
   el('resultBox').hidden = !(guessSolved || guessFailed);
-  el('hintBtn').hidden = guessHintShown;
+  el('hintBtn').hidden = !hasMoreHint;
 }
 
 function resetChoiceStyles() {
@@ -834,7 +940,8 @@ function openHashChallenge(hash) {
     guessChoices = decoded.isCustom
       ? []
       : DoodleCodec.buildChoices(decoded.promptId, decoded.salt, DOODLE_PROMPTS);
-    guessAttemptsLeft = MAX_ATTEMPTS;
+    choicesRevealed = decoded.isCustom;
+    guessAttemptsLeft = decoded.isCustom ? MAX_ATTEMPTS_CUSTOM : MAX_ATTEMPTS_CHOICES;
     guessSolved = false;
     guessFailed = false;
     guessHintShown = false;
@@ -846,7 +953,12 @@ function openHashChallenge(hash) {
     resetChoiceStyles();
     switchView('guess');
     renderGuessUI();
-    animateStrokes(replayCtx, decoded.strokes, replaySpeed, el('replayProgress'));
+    animateStrokes(replayCtx, decoded.strokes, () => replaySpeed, el('replayProgress'), () => {
+      if (!choicesRevealed) {
+        choicesRevealed = true;
+        renderGuessUI();
+      }
+    });
   } catch {
     el('bannerError').hidden = false;
     switchView('draw');
@@ -856,6 +968,7 @@ function openHashChallenge(hash) {
 function finishGuess(won) {
   guessSolved = won;
   guessFailed = !won;
+  choicesRevealed = true;
   guessElapsedSec = Math.max(1, Math.round((Date.now() - guessStartMs) / 1000));
   stopReplay();
   renderAllStrokes(replayCtx, replayData.strokes);
@@ -879,7 +992,7 @@ function finishGuess(won) {
   el('resultTitle').textContent = won ? t('winTitle') : t('loseTitle');
   el('resultAnswer').textContent = ansText;
   el('resultStats').textContent =
-    `#${replayData.round} · ${replayData.strokes.length} ${t('strokesUsed')} · ${guessElapsedSec}s · ${guessResultHash.length} ch`;
+    `#${replayData.round} · ${replayData.strokes.length} ${t('strokesUsed')} · ${guessElapsedSec}s`;
   renderGuessUI();
 }
 
@@ -960,6 +1073,13 @@ el('typeGuessForm').onsubmit = e => {
   }
 };
 
+el('revealChoicesBtn').onclick = () => {
+  DoodleAudio.unlock();
+  choicesRevealed = true;
+  DoodleAudio.playClick(580);
+  renderGuessUI();
+};
+
 el('hintBtn').onclick = () => {
   DoodleAudio.unlock();
   guessHintShown = true;
@@ -977,8 +1097,13 @@ el('speedBtn').onclick = () => {
   replaySpeed = replaySpeed === 2 ? 4 : replaySpeed === 4 ? 1 : 2;
   el('speedBtn').textContent = replaySpeed + '×';
   DoodleAudio.playClick(480 + replaySpeed * 60);
-  if (replayData) {
-    animateStrokes(replayCtx, replayData.strokes, replaySpeed, el('replayProgress'));
+  if (replayData && !replayRunning) {
+    animateStrokes(replayCtx, replayData.strokes, () => replaySpeed, el('replayProgress'), () => {
+      if (!choicesRevealed) {
+        choicesRevealed = true;
+        renderGuessUI();
+      }
+    });
   }
 };
 
@@ -986,7 +1111,12 @@ el('replayBtn').onclick = () => {
   DoodleAudio.unlock();
   DoodleAudio.playClick(540);
   if (replayData) {
-    animateStrokes(replayCtx, replayData.strokes, replaySpeed, el('replayProgress'));
+    animateStrokes(replayCtx, replayData.strokes, () => replaySpeed, el('replayProgress'), () => {
+      if (!choicesRevealed) {
+        choicesRevealed = true;
+        renderGuessUI();
+      }
+    });
   }
 };
 
@@ -1077,12 +1207,13 @@ function exportPngCard(strokeList, opts) {
 el('shareCardBtn').onclick = () => {
   DoodleAudio.unlock();
   if (!lastEncoded || strokes.length === 0) return;
+  recordDrawnIfNeeded();
   const label = isCustom ? el('customPromptInput').value.trim() : promptTextFor(promptId, uiLangPair());
   exportPngCard(strokes, {
     round,
     statusLabel: t('promptLabel'),
     answer: label,
-    metaLine: `${strokes.length} / ${MAX_STROKES} ${t('strokesUsed')} · ${lastEncoded.chars} ch · -${lastEncoded.ratio}%`
+    metaLine: `${strokes.length} / ${MAX_STROKES} ${t('strokesUsed')}`
   });
 };
 
@@ -1093,7 +1224,7 @@ el('resultCardBtn').onclick = () => {
     round: replayData.round,
     statusLabel: guessSolved ? t('winTitle') : t('loseTitle'),
     answer: targetAnswerText(),
-    metaLine: `${replayData.strokes.length} / ${MAX_STROKES} ${t('strokesUsed')} · ${guessElapsedSec}s · ${guessResultHash.length} ch`
+    metaLine: `${replayData.strokes.length} / ${MAX_STROKES} ${t('strokesUsed')} · ${guessElapsedSec}s`
   });
 };
 
@@ -1192,6 +1323,7 @@ function translate() {
   updateHelpStats();
   renderPrompt();
   updateDrawControls();
+  updateSharePrimaryButton();
   if (lastEncoded && mode === 'share') renderCodecStats(lastEncoded);
   if (replayData && mode === 'guess') renderGuessUI();
   renderRecentList();
@@ -1225,6 +1357,24 @@ el('help').onclick = () => {
 window.addEventListener('hashchange', () => {
   const m = /^#d=(.+)$/.exec(location.hash);
   if (m) openHashChallenge(m[1]);
+});
+
+// Desktop keyboard shortcuts while drawing (Ctrl/⌘+Z undo, 1-4 ink colors)
+document.addEventListener('keydown', e => {
+  if (mode !== 'draw' || helpDialog.open) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+    if (strokes.length > 0) {
+      e.preventDefault();
+      el('undoBtn').click();
+    }
+    return;
+  }
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key >= '1' && e.key <= '4') {
+    const idx = Number(e.key) - 1;
+    if (COLOR_IDS[idx]) el(COLOR_IDS[idx]).click();
+  }
 });
 
 // ---- Initial Boot ----

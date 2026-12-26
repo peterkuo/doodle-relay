@@ -32,7 +32,7 @@
       <div class="brand">
         <strong data-text="appTitle">Doodle Relay</strong>
         <span class="meta-inline" dir="ltr">
-          <small id="version">v001 · Beta</small>
+          <small id="version">v002 · Beta</small>
           <span class="byline">by TaiOne</span>
         </span>
       </div>
@@ -91,7 +91,13 @@
       <div class="stage-wrap">
         <div class="stage-meta">
           <div id="strokePips" class="stroke-pips" aria-hidden="true"></div>
-          <span id="strokeCounter" class="stroke-counter" dir="ltr">0 / 10</span>
+          <div class="stage-meta-right">
+            <span id="strokeCounter" class="stroke-counter" dir="ltr">0 / 10</span>
+            <button id="previewBtn" class="chip-btn preview-chip" type="button" aria-pressed="false" disabled>
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span id="previewBtnLabel" data-text="previewReplay">Preview 2×</span>
+            </button>
+          </div>
         </div>
         <div class="canvas-frame">
           <canvas id="drawCanvas" width="480" height="360"></canvas>
@@ -125,11 +131,7 @@
         </div>
       </div>
 
-      <div class="primary-actions">
-        <button id="previewBtn" class="btn-secondary" type="button" disabled>
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-          <span data-text="previewReplay">Preview 2×</span>
-        </button>
+      <div class="primary-actions draw-primary-actions">
         <button id="shareBtn" class="btn-primary" type="button" disabled>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
           <span data-text="packAndShare">Pack &amp; Share Link</span>
@@ -155,17 +157,24 @@
         <input id="shareUrlInput" type="text" readonly dir="ltr" aria-label="Share URL">
         <button id="copyLinkBtn" class="btn-primary" type="button">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          <span data-text="copyLink">Copy Link</span>
+          <span id="copyLinkBtnLabel" data-text="copyInviteLink">Copy Invite Link</span>
         </button>
       </div>
 
       <div class="secondary-row">
+        <button id="backToEditBtn" class="btn-secondary" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span data-text="backToEdit">Back to Edit</span>
+        </button>
         <button id="shareCardBtn" class="btn-secondary" type="button">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
           <span data-text="downloadCard">Save PNG</span>
         </button>
-        <button id="testGuessBtn" class="btn-secondary" type="button" data-text="openAsGuess">Test Guessing</button>
         <button id="drawAnotherBtn" class="btn-secondary" type="button" data-text="newDrawing">Draw Another</button>
+      </div>
+
+      <div class="share-foot-row">
+        <button id="testGuessBtn" class="text-btn" type="button" data-text="openAsGuess">Test Guessing</button>
       </div>
     </section>
 
@@ -203,6 +212,11 @@
           <button id="tabTypeBtn" class="tab-btn" type="button" role="tab" aria-selected="false" data-text="tabType">Type Guess</button>
         </div>
 
+        <div id="choicesCurtain" class="choices-curtain" hidden>
+          <span class="curtain-text" data-text="watchingReplay">Watching 2× replay…</span>
+          <button id="revealChoicesBtn" class="chip-btn" type="button" data-text="revealChoicesNow">Show 4 Choices Now</button>
+        </div>
+
         <div id="choicesGrid" class="choices-grid">
           <button id="choice0" class="choice-btn" type="button"></button>
           <button id="choice1" class="choice-btn" type="button"></button>
@@ -238,7 +252,7 @@
       </div>
     </section>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
   </main>
 
   <dialog aria-labelledby="guide">

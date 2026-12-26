@@ -15,6 +15,19 @@
   const textEncoder = new TextEncoder();
   const textDecoder = new TextDecoder('utf-8', { fatal: true });
 
+  // Truncate a string at UTF-8 code-point boundaries so encoded bytes never exceed maxBytes.
+  function truncateUtf8Bytes(str, maxBytes) {
+    let out = '';
+    let used = 0;
+    for (const ch of String(str || '')) {
+      const len = textEncoder.encode(ch).length;
+      if (used + len > maxBytes) break;
+      out += ch;
+      used += len;
+    }
+    return out;
+  }
+
   function clampByte(n) {
     const r = Math.round(n);
     return r < 0 ? 0 : r > 255 ? 255 : r;
@@ -184,7 +197,7 @@
     const salt = (payload.salt !== undefined ? payload.salt : Math.floor(Math.random() * 65536)) & 0xffff;
     const langHint = payload.langHint === 'en' ? 1 : 0;
     const catIdx = Math.max(0, Math.min(3, Math.floor(payload.catIdx || 0)));
-    const clueText = (payload.clue || '').trim().slice(0, MAX_CLUE_LEN);
+    const clueText = truncateUtf8Bytes((payload.clue || '').trim().slice(0, MAX_CLUE_LEN), 96);
     const hasClue = clueText.length > 0;
 
     let flags = (CODEC_VERSION & 0x07) << 5;
@@ -200,10 +213,9 @@
       const pid = Math.max(0, Math.min(255, Math.floor(payload.promptId || 0)));
       out.push(pid ^ keystreamByte(salt, round, streamIdx++));
     } else {
-      const customClean = (payload.customText || '').trim().slice(0, MAX_CUSTOM_LEN);
+      const customClean = truncateUtf8Bytes((payload.customText || '').trim().slice(0, MAX_CUSTOM_LEN), 96);
       if (!customClean) throw new Error('Custom prompt cannot be empty');
       const utf8 = textEncoder.encode(customClean);
-      if (utf8.length > 96) throw new Error('Custom prompt too long');
       out.push(utf8.length ^ keystreamByte(salt, round, streamIdx++));
       for (let i = 0; i < utf8.length; i++) {
         out.push(utf8[i] ^ keystreamByte(salt, round, streamIdx++));
@@ -211,7 +223,7 @@
     }
 
     if (hasClue) {
-      const clueBytes = textEncoder.encode(clueText).slice(0, 96);
+      const clueBytes = textEncoder.encode(clueText);
       out.push(clueBytes.length ^ keystreamByte(salt, round, streamIdx++));
       for (let i = 0; i < clueBytes.length; i++) {
         out.push(clueBytes[i] ^ keystreamByte(salt, round, streamIdx++));

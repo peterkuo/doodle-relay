@@ -92,7 +92,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Stop",
+    "backToEdit": "Back to Edit",
+    "shareRelay": "Share Relay",
+    "copyInviteLink": "Copy Invite Link",
+    "inviteText": "I drew a prompt in {strokes} strokes (#{round}) — watch the 2× replay and guess!",
+    "statNoServer": "URL-only · No server (~{chars} chars)",
+    "watchingReplay": "Watching 2× replay…",
+    "revealChoicesNow": "Show 4 Choices Now",
+    "lastStrokeWarn": "1 stroke left!"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -185,7 +194,16 @@ const messages = {
     "historyCopy": "複製",
     "historyPlay": "觀看",
     "soundOn": "音效開",
-    "soundOff": "已靜音"
+    "soundOff": "已靜音",
+    "stopPreview": "停止預覽",
+    "backToEdit": "返回修改",
+    "shareRelay": "分享接力連結",
+    "copyInviteLink": "複製邀請連結",
+    "inviteText": "我用 {strokes} 筆畫了一題（第 {round} 棒），看 2× 縮時你猜不猜得到？",
+    "statNoServer": "純網址載入 · 免經伺服器（約 {chars} 字）",
+    "watchingReplay": "2× 動畫播放中…先猜猜看！",
+    "revealChoicesNow": "提前搶答顯示選項",
+    "lastStrokeWarn": "剩最後 1 筆！"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -278,7 +296,16 @@ const messages = {
     "historyCopy": "复制",
     "historyPlay": "观看",
     "soundOn": "音效开",
-    "soundOff": "已静音"
+    "soundOff": "已静音",
+    "stopPreview": "停止预览",
+    "backToEdit": "返回修改",
+    "shareRelay": "分享接力链接",
+    "copyInviteLink": "复制邀请链接",
+    "inviteText": "我用 {strokes} 笔画了一题（第 {round} 棒），看 2× 延时你能猜出来吗？",
+    "statNoServer": "纯网址加载 · 无需服务器（约 {chars} 字）",
+    "watchingReplay": "2× 动画播放中…先猜猜看！",
+    "revealChoicesNow": "提前抢答显示选项",
+    "lastStrokeWarn": "还剩最后 1 笔！"
   },
   "ja": {
     "name": "日本語",
@@ -371,7 +398,16 @@ const messages = {
     "historyCopy": "コピー",
     "historyPlay": "開く",
     "soundOn": "音オン",
-    "soundOff": "ミュート"
+    "soundOff": "ミュート",
+    "stopPreview": "停止",
+    "backToEdit": "戻って修正",
+    "shareRelay": "リレーを共有",
+    "copyInviteLink": "招待リンクをコピー",
+    "inviteText": "{strokes}画で描いたよ（#{round}）— 2倍速リプレイを見て当ててね！",
+    "statNoServer": "URLのみ・サーバー不要（約{chars}文字）",
+    "watchingReplay": "2倍速リプレイ再生中…",
+    "revealChoicesNow": "今すぐ4択を見る",
+    "lastStrokeWarn": "残り1画！"
   },
   "ko": {
     "name": "한국어",
@@ -464,7 +500,16 @@ const messages = {
     "historyCopy": "복사",
     "historyPlay": "열기",
     "soundOn": "소리 켜짐",
-    "soundOff": "음소거"
+    "soundOff": "음소거",
+    "stopPreview": "정지",
+    "backToEdit": "돌아가서 수정",
+    "shareRelay": "릴레이 공유",
+    "copyInviteLink": "초대 링크 복사",
+    "inviteText": "{strokes}획으로 그렸어요 (#{round}) — 2배속 리플레이를 보고 맞혀보세요!",
+    "statNoServer": "URL 전용 · 서버 없음 (약 {chars}자)",
+    "watchingReplay": "2배속 리플레이 재생 중…",
+    "revealChoicesNow": "지금 4지선다 보기",
+    "lastStrokeWarn": "마지막 1획 남음!"
   },
   "es": {
     "name": "Español",
@@ -557,7 +602,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Detener",
+    "backToEdit": "Volver a editar",
+    "shareRelay": "Compartir relevo",
+    "copyInviteLink": "Copiar invitación",
+    "inviteText": "Dibujé un reto en {strokes} trazos (#{round}) — ¡mira el replay 2× y adivina!",
+    "statNoServer": "Solo URL · Sin servidor (~{chars} car.)",
+    "watchingReplay": "Viendo replay 2×…",
+    "revealChoicesNow": "Mostrar 4 opciones",
+    "lastStrokeWarn": "¡Queda 1 trazo!"
   },
   "pt": {
     "name": "Português",
@@ -650,7 +704,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Parar",
+    "backToEdit": "Voltar a editar",
+    "shareRelay": "Compartilhar",
+    "copyInviteLink": "Copiar convite",
+    "inviteText": "Desenhei em {strokes} traços (#{round}) — assista ao replay 2× e adivinhe!",
+    "statNoServer": "Só URL · Sem servidor (~{chars} car.)",
+    "watchingReplay": "Assistindo replay 2×…",
+    "revealChoicesNow": "Mostrar 4 opções",
+    "lastStrokeWarn": "Falta 1 traço!"
   },
   "fr": {
     "name": "Français",
@@ -743,7 +806,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Arrêter",
+    "backToEdit": "Modifier",
+    "shareRelay": "Partager",
+    "copyInviteLink": "Copier l’invitation",
+    "inviteText": "J’ai dessiné en {strokes} traits (#{round}) — regarde le replay 2× et devine !",
+    "statNoServer": "URL seule · Sans serveur (~{chars} car.)",
+    "watchingReplay": "Lecture du replay 2×…",
+    "revealChoicesNow": "Afficher les 4 choix",
+    "lastStrokeWarn": "Plus qu’un trait !"
   },
   "de": {
     "name": "Deutsch",
@@ -836,7 +908,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Stopp",
+    "backToEdit": "Bearbeiten",
+    "shareRelay": "Teilen",
+    "copyInviteLink": "Einladungslink kopieren",
+    "inviteText": "In {strokes} Strichen gezeichnet (#{round}) — sieh dir das 2×-Replay an und rate!",
+    "statNoServer": "Nur URL · Kein Server (~{chars} Z.)",
+    "watchingReplay": "2×-Replay läuft…",
+    "revealChoicesNow": "4 Optionen zeigen",
+    "lastStrokeWarn": "Noch 1 Strich!"
   },
   "it": {
     "name": "Italiano",
@@ -929,7 +1010,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Stop",
+    "backToEdit": "Torna a modificare",
+    "shareRelay": "Condividi",
+    "copyInviteLink": "Copia invito",
+    "inviteText": "Ho disegnato in {strokes} tratti (#{round}) — guarda il replay 2× e indovina!",
+    "statNoServer": "Solo URL · Nessun server (~{chars} car.)",
+    "watchingReplay": "Replay 2× in corso…",
+    "revealChoicesNow": "Mostra le 4 scelte",
+    "lastStrokeWarn": "Ultimo tratto!"
   },
   "ru": {
     "name": "Русский",
@@ -1022,7 +1112,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Стоп",
+    "backToEdit": "Изменить",
+    "shareRelay": "Поделиться",
+    "copyInviteLink": "Копировать ссылку",
+    "inviteText": "Нарисовано за {strokes} штрихов (#{round}) — посмотри повтор 2× и угадай!",
+    "statNoServer": "Только URL · Без сервера (~{chars} симв.)",
+    "watchingReplay": "Идёт повтор 2×…",
+    "revealChoicesNow": "Показать 4 варианта",
+    "lastStrokeWarn": "Остался 1 штрих!"
   },
   "tr": {
     "name": "Türkçe",
@@ -1115,7 +1214,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Durdur",
+    "backToEdit": "Düzenlemeye dön",
+    "shareRelay": "Paylaş",
+    "copyInviteLink": "Davet bağlantısını kopyala",
+    "inviteText": "{strokes} çizgide çizdim (#{round}) — 2× tekrarı izle ve tahmin et!",
+    "statNoServer": "Sadece URL · Sunucusuz (~{chars} kar.)",
+    "watchingReplay": "2× tekrar oynatılıyor…",
+    "revealChoicesNow": "4 seçeneği göster",
+    "lastStrokeWarn": "Son 1 çizgi!"
   },
   "ar": {
     "name": "العربية",
@@ -1208,7 +1316,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "إيقاف",
+    "backToEdit": "العودة للتعديل",
+    "shareRelay": "مشاركة التحدي",
+    "copyInviteLink": "نسخ رابط الدعوة",
+    "inviteText": "رسمت تحديًا في {strokes} خطوط (#{round}) — شاهد الإعادة 2× وخمّن!",
+    "statNoServer": "رابط فقط · بدون خادم (~{chars} حرف)",
+    "watchingReplay": "جارٍ تشغيل الإعادة 2×…",
+    "revealChoicesNow": "إظهار الخيارات الآن",
+    "lastStrokeWarn": "بقي خط واحد!"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1301,7 +1418,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "रोकें",
+    "backToEdit": "संपादित करें",
+    "shareRelay": "शेयर करें",
+    "copyInviteLink": "निमंत्रण लिंक कॉपी करें",
+    "inviteText": "मैंने {strokes} स्ट्रोक में बनाया (#{round}) — 2× रीप्ले देखें और अनुमान लगाएं!",
+    "statNoServer": "केवल URL · बिना सर्वर (~{chars} अक्षर)",
+    "watchingReplay": "2× रीप्ले चल रहा है…",
+    "revealChoicesNow": "अभी 4 विकल्प दिखाएं",
+    "lastStrokeWarn": "अंतिम 1 स्ट्रोक बचा है!"
   },
   "bn": {
     "name": "বাংলা",
@@ -1394,7 +1520,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "থামান",
+    "backToEdit": "সম্পাদনায় ফিরুন",
+    "shareRelay": "শেয়ার করুন",
+    "copyInviteLink": "আমন্ত্রণ লিংক কপি করুন",
+    "inviteText": "আমি {strokes} স্ট্রোকে এঁকেছি (#{round}) — 2× রিপ্লে দেখে অনুমান করুন!",
+    "statNoServer": "শুধু URL · সার্ভার ছাড়া (~{chars} অক্ষর)",
+    "watchingReplay": "2× রিপ্লে চলছে…",
+    "revealChoicesNow": "এখনই ৪টি বিকল্প দেখুন",
+    "lastStrokeWarn": "শেষ ১টি স্ট্রোক বাকি!"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1487,7 +1622,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Berhenti",
+    "backToEdit": "Kembali edit",
+    "shareRelay": "Bagikan",
+    "copyInviteLink": "Salin tautan undangan",
+    "inviteText": "Aku menggambar dalam {strokes} goresan (#{round}) — tonton replay 2× dan tebak!",
+    "statNoServer": "Hanya URL · Tanpa server (~{chars} kar.)",
+    "watchingReplay": "Memutar replay 2×…",
+    "revealChoicesNow": "Tampilkan 4 pilihan",
+    "lastStrokeWarn": "Sisa 1 goresan!"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1580,7 +1724,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Dừng",
+    "backToEdit": "Quay lại sửa",
+    "shareRelay": "Chia sẻ",
+    "copyInviteLink": "Sao chép lời mời",
+    "inviteText": "Mình vẽ trong {strokes} nét (#{round}) — xem phát lại 2× và đoán nhé!",
+    "statNoServer": "Chỉ URL · Không máy chủ (~{chars} ký tự)",
+    "watchingReplay": "Đang phát lại 2×…",
+    "revealChoicesNow": "Hiện 4 lựa chọn ngay",
+    "lastStrokeWarn": "Còn 1 nét cuối!"
   },
   "th": {
     "name": "ไทย",
@@ -1673,7 +1826,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "หยุด",
+    "backToEdit": "กลับไปแก้ไข",
+    "shareRelay": "แชร์ต่อ",
+    "copyInviteLink": "คัดลอกลิงก์ชวนเล่น",
+    "inviteText": "ฉันวาดใน {strokes} เส้น (#{round}) — ดูรีเพลย์ 2× แล้วทายดูสิ!",
+    "statNoServer": "ใช้แค่ลิงก์ · ไม่มีเซิร์ฟเวอร์ (~{chars} ตัวอักษร)",
+    "watchingReplay": "กำลังเล่นรีเพลย์ 2×…",
+    "revealChoicesNow": "แสดง 4 ตัวเลือกทันที",
+    "lastStrokeWarn": "เหลืออีก 1 เส้น!"
   }
 };
 

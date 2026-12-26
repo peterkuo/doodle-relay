@@ -2,7 +2,7 @@
 
 ## 目標與使用情境
 - **作品名稱**：限筆畫縮時你畫我猜（Doodle Relay）
-- **版本**：`v001 · Beta`
+- **版本**：`v002 · Beta`
 - **目標裝置**：全裝置（手機 `390×844` 單手繪畫優先，兼顧桌機 `1280×800` 與平板）。
 - **核心體驗**：系統抽題（內建 144 題搞笑生活／美食／動物／成語中英題庫，支援自訂題目）→ 限 10 筆畫作（4 色＋3 筆寬＋復原＋雙擊清空）→ 純前端 RDP＋量化 Delta ZigZag Varint＋XOR 混淆＋CRC16 壓縮成極短 `#d=` 網址 → 朋友點開自動播放 2× 縮時作畫動畫並以 4 選 1 或自由輸入猜題 → 下載拍立得 PNG 戰報圖／一鍵反擊畫下一題。
 
@@ -45,6 +45,13 @@ node tools/preview.mjs
 - 儲存庫：`peterkuo/doodle-relay`（branch: `main`, path: `/`）
 - 正式網址：`https://peterkuo.github.io/doodle-relay/`
 - （實際建立／Pages／是否受次級限流狀態見對話收尾回報）
+
+## 近期修繕紀錄
+- **2026-12-26（`v002 · Beta`）**：依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕：
+  1. **防劇透與猜題 Bug 修復**：`#guessView` 2× 動畫播放期間先收合四選一並提供「提前搶答顯示選項」逃生門，播畢自動展開；內建四選一改為 2 次機會（自訂題 3 次）；修正自訂題有 Clue 時 Hint 按鈕啞火、無 Clue 時誤報 Daily Life 的雙邏輯錯誤；修正 `codec.js` UTF-8 字元邊界截斷避免多位元組 Emoji 劈斷連結；修正繪圖預覽中途下筆打架與播放中調速重頭播問題；回合上限對齊至 255。
+  2. **分享閉環與去工程師腔**：`#shareView` 補上「← 返回修改」（保留現有筆劃與設定，避免重複灌水 `drawnCount`）、手機優先呼叫 `navigator.share()` 並附帶趣味邀請文案、弱化「自己試猜」為次要文字鍵、移除主畫面／戰報卡壓縮字節與 RDP 比例數據。
+  3. **手機首屏與 R098–R100 校準**：將「預覽 2×」移入 `.stage-meta`（播放中可點「停止預覽」），底部保留單一主按鈕；修正 390px 工具列 2px 溢位折行與 44px 觸控熱區（`.cat-select` / `.chip-btn` / `.text-btn`）；第 9 筆加上琥珀色警示與提醒；補桌機 `Ctrl/⌘+Z` 與 `1–4` 快捷鍵；`#toast` 加上 `popover="manual"`（R098）。
+  4. **驗證結果**：`node tools/prepare-preview.mjs` 重建 `offline.html`、`node --test tools/verify.mjs`（19/19 PASS）、`stability-lint.mjs`（0 error / 0 warn）、`stability-smoke.mjs`（5/5 gates PASS）。
 
 ## 已知限制與下一步
 - 實機（iOS Safari / Android Chrome）觸控手感、主畫面安裝與安全區實測待後續真人抽測。

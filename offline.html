@@ -237,8 +237,8 @@ button:active:not(:disabled) {
 }
 
 .cat-select {
-  min-height: 36px;
-  padding: 4px 8px;
+  min-height: var(--tap-min);
+  padding: 6px 10px;
   font-size: 0.86rem;
   background: var(--chip);
   border-color: var(--line);
@@ -247,8 +247,8 @@ button:active:not(:disabled) {
 }
 
 .chip-btn {
-  min-height: 36px;
-  padding: 5px 10px;
+  min-height: var(--tap-min);
+  padding: 6px 11px;
   font-size: 0.86rem;
   background: var(--chip);
   border-color: var(--line);
@@ -315,7 +315,19 @@ button:active:not(:disabled) {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 28px;
+  min-height: 44px;
+}
+
+.stage-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.preview-chip {
+  padding: 6px 10px;
+  font-size: 0.84rem;
 }
 
 .stroke-pips {
@@ -337,6 +349,11 @@ button:active:not(:disabled) {
 .stroke-pip.used {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.stroke-pip.warn {
+  background: #c98a2c;
+  border-color: #c98a2c;
 }
 
 .stroke-pip.limit {
@@ -487,10 +504,19 @@ button:active:not(:disabled) {
   gap: 8px;
 }
 
+.draw-primary-actions {
+  grid-template-columns: 1fr;
+}
+
 .secondary-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+
+.share-foot-row {
+  display: flex;
+  justify-content: center;
 }
 
 .btn-primary {
@@ -527,7 +553,7 @@ button:active:not(:disabled) {
   color: var(--accent);
   font-weight: 600;
   padding: 6px 10px;
-  min-height: 36px;
+  min-height: var(--tap-min);
   font-size: 0.88rem;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -645,6 +671,24 @@ button:active:not(:disabled) {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
+.choices-curtain {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1.5px dashed var(--line-strong);
+}
+
+.curtain-text {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+
 .choices-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -738,8 +782,9 @@ button:active:not(:disabled) {
 /* Toast */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translate(-50%, 16px);
   background: var(--ink);
   color: var(--surface);
@@ -755,7 +800,7 @@ button:active:not(:disabled) {
   text-align: center;
 }
 
-.toast.show {
+.toast.show, .toast:popover-open {
   opacity: 1;
   transform: translate(-50%, 0);
 }
@@ -911,10 +956,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .secondary-row { grid-template-columns: 1fr; }
   .share-box { grid-template-columns: 1fr; }
   .choices-grid { grid-template-columns: 1fr; }
+  .toolbar { gap: 6px; }
+  .tool-group { gap: 4px; }
   .tool-actions { margin-inline-start: 0; }
   #language { min-width: 82px; max-width: 104px; font-size: 0.84rem; }
   .swatch, .size-btn { width: 44px; height: 44px; }
-  .stroke-pip { width: 9px; height: 9px; }
+  .stroke-pip { width: 8px; height: 8px; }
+  .stroke-pips { gap: 4px; }
   .tool-btn { padding: 6px 9px; font-size: 0.84rem; }
   .type-form { grid-template-columns: 1fr; }
 }
@@ -935,7 +983,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <div class="brand">
         <strong data-text="appTitle">Doodle Relay</strong>
         <span class="meta-inline" dir="ltr">
-          <small id="version">v001 · Beta</small>
+          <small id="version">v002 · Beta</small>
           <span class="byline">by TaiOne</span>
         </span>
       </div>
@@ -994,7 +1042,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <div class="stage-wrap">
         <div class="stage-meta">
           <div id="strokePips" class="stroke-pips" aria-hidden="true"></div>
-          <span id="strokeCounter" class="stroke-counter" dir="ltr">0 / 10</span>
+          <div class="stage-meta-right">
+            <span id="strokeCounter" class="stroke-counter" dir="ltr">0 / 10</span>
+            <button id="previewBtn" class="chip-btn preview-chip" type="button" aria-pressed="false" disabled>
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span id="previewBtnLabel" data-text="previewReplay">Preview 2×</span>
+            </button>
+          </div>
         </div>
         <div class="canvas-frame">
           <canvas id="drawCanvas" width="480" height="360"></canvas>
@@ -1028,11 +1082,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         </div>
       </div>
 
-      <div class="primary-actions">
-        <button id="previewBtn" class="btn-secondary" type="button" disabled>
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-          <span data-text="previewReplay">Preview 2×</span>
-        </button>
+      <div class="primary-actions draw-primary-actions">
         <button id="shareBtn" class="btn-primary" type="button" disabled>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
           <span data-text="packAndShare">Pack &amp; Share Link</span>
@@ -1058,17 +1108,24 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         <input id="shareUrlInput" type="text" readonly dir="ltr" aria-label="Share URL">
         <button id="copyLinkBtn" class="btn-primary" type="button">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          <span data-text="copyLink">Copy Link</span>
+          <span id="copyLinkBtnLabel" data-text="copyInviteLink">Copy Invite Link</span>
         </button>
       </div>
 
       <div class="secondary-row">
+        <button id="backToEditBtn" class="btn-secondary" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span data-text="backToEdit">Back to Edit</span>
+        </button>
         <button id="shareCardBtn" class="btn-secondary" type="button">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
           <span data-text="downloadCard">Save PNG</span>
         </button>
-        <button id="testGuessBtn" class="btn-secondary" type="button" data-text="openAsGuess">Test Guessing</button>
         <button id="drawAnotherBtn" class="btn-secondary" type="button" data-text="newDrawing">Draw Another</button>
+      </div>
+
+      <div class="share-foot-row">
+        <button id="testGuessBtn" class="text-btn" type="button" data-text="openAsGuess">Test Guessing</button>
       </div>
     </section>
 
@@ -1106,6 +1163,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           <button id="tabTypeBtn" class="tab-btn" type="button" role="tab" aria-selected="false" data-text="tabType">Type Guess</button>
         </div>
 
+        <div id="choicesCurtain" class="choices-curtain" hidden>
+          <span class="curtain-text" data-text="watchingReplay">Watching 2× replay…</span>
+          <button id="revealChoicesBtn" class="chip-btn" type="button" data-text="revealChoicesNow">Show 4 Choices Now</button>
+        </div>
+
         <div id="choicesGrid" class="choices-grid">
           <button id="choice0" class="choice-btn" type="button"></button>
           <button id="choice1" class="choice-btn" type="button"></button>
@@ -1141,7 +1203,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       </div>
     </section>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
   </main>
 
   <dialog aria-labelledby="guide">
@@ -1191,7 +1253,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1288,7 +1350,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Stop",
+    "backToEdit": "Back to Edit",
+    "shareRelay": "Share Relay",
+    "copyInviteLink": "Copy Invite Link",
+    "inviteText": "I drew a prompt in {strokes} strokes (#{round}) — watch the 2× replay and guess!",
+    "statNoServer": "URL-only · No server (~{chars} chars)",
+    "watchingReplay": "Watching 2× replay…",
+    "revealChoicesNow": "Show 4 Choices Now",
+    "lastStrokeWarn": "1 stroke left!"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1381,7 +1452,16 @@ const messages = {
     "historyCopy": "複製",
     "historyPlay": "觀看",
     "soundOn": "音效開",
-    "soundOff": "已靜音"
+    "soundOff": "已靜音",
+    "stopPreview": "停止預覽",
+    "backToEdit": "返回修改",
+    "shareRelay": "分享接力連結",
+    "copyInviteLink": "複製邀請連結",
+    "inviteText": "我用 {strokes} 筆畫了一題（第 {round} 棒），看 2× 縮時你猜不猜得到？",
+    "statNoServer": "純網址載入 · 免經伺服器（約 {chars} 字）",
+    "watchingReplay": "2× 動畫播放中…先猜猜看！",
+    "revealChoicesNow": "提前搶答顯示選項",
+    "lastStrokeWarn": "剩最後 1 筆！"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1474,7 +1554,16 @@ const messages = {
     "historyCopy": "复制",
     "historyPlay": "观看",
     "soundOn": "音效开",
-    "soundOff": "已静音"
+    "soundOff": "已静音",
+    "stopPreview": "停止预览",
+    "backToEdit": "返回修改",
+    "shareRelay": "分享接力链接",
+    "copyInviteLink": "复制邀请链接",
+    "inviteText": "我用 {strokes} 笔画了一题（第 {round} 棒），看 2× 延时你能猜出来吗？",
+    "statNoServer": "纯网址加载 · 无需服务器（约 {chars} 字）",
+    "watchingReplay": "2× 动画播放中…先猜猜看！",
+    "revealChoicesNow": "提前抢答显示选项",
+    "lastStrokeWarn": "还剩最后 1 笔！"
   },
   "ja": {
     "name": "日本語",
@@ -1567,7 +1656,16 @@ const messages = {
     "historyCopy": "コピー",
     "historyPlay": "開く",
     "soundOn": "音オン",
-    "soundOff": "ミュート"
+    "soundOff": "ミュート",
+    "stopPreview": "停止",
+    "backToEdit": "戻って修正",
+    "shareRelay": "リレーを共有",
+    "copyInviteLink": "招待リンクをコピー",
+    "inviteText": "{strokes}画で描いたよ（#{round}）— 2倍速リプレイを見て当ててね！",
+    "statNoServer": "URLのみ・サーバー不要（約{chars}文字）",
+    "watchingReplay": "2倍速リプレイ再生中…",
+    "revealChoicesNow": "今すぐ4択を見る",
+    "lastStrokeWarn": "残り1画！"
   },
   "ko": {
     "name": "한국어",
@@ -1660,7 +1758,16 @@ const messages = {
     "historyCopy": "복사",
     "historyPlay": "열기",
     "soundOn": "소리 켜짐",
-    "soundOff": "음소거"
+    "soundOff": "음소거",
+    "stopPreview": "정지",
+    "backToEdit": "돌아가서 수정",
+    "shareRelay": "릴레이 공유",
+    "copyInviteLink": "초대 링크 복사",
+    "inviteText": "{strokes}획으로 그렸어요 (#{round}) — 2배속 리플레이를 보고 맞혀보세요!",
+    "statNoServer": "URL 전용 · 서버 없음 (약 {chars}자)",
+    "watchingReplay": "2배속 리플레이 재생 중…",
+    "revealChoicesNow": "지금 4지선다 보기",
+    "lastStrokeWarn": "마지막 1획 남음!"
   },
   "es": {
     "name": "Español",
@@ -1753,7 +1860,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Detener",
+    "backToEdit": "Volver a editar",
+    "shareRelay": "Compartir relevo",
+    "copyInviteLink": "Copiar invitación",
+    "inviteText": "Dibujé un reto en {strokes} trazos (#{round}) — ¡mira el replay 2× y adivina!",
+    "statNoServer": "Solo URL · Sin servidor (~{chars} car.)",
+    "watchingReplay": "Viendo replay 2×…",
+    "revealChoicesNow": "Mostrar 4 opciones",
+    "lastStrokeWarn": "¡Queda 1 trazo!"
   },
   "pt": {
     "name": "Português",
@@ -1846,7 +1962,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Parar",
+    "backToEdit": "Voltar a editar",
+    "shareRelay": "Compartilhar",
+    "copyInviteLink": "Copiar convite",
+    "inviteText": "Desenhei em {strokes} traços (#{round}) — assista ao replay 2× e adivinhe!",
+    "statNoServer": "Só URL · Sem servidor (~{chars} car.)",
+    "watchingReplay": "Assistindo replay 2×…",
+    "revealChoicesNow": "Mostrar 4 opções",
+    "lastStrokeWarn": "Falta 1 traço!"
   },
   "fr": {
     "name": "Français",
@@ -1939,7 +2064,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Arrêter",
+    "backToEdit": "Modifier",
+    "shareRelay": "Partager",
+    "copyInviteLink": "Copier l’invitation",
+    "inviteText": "J’ai dessiné en {strokes} traits (#{round}) — regarde le replay 2× et devine !",
+    "statNoServer": "URL seule · Sans serveur (~{chars} car.)",
+    "watchingReplay": "Lecture du replay 2×…",
+    "revealChoicesNow": "Afficher les 4 choix",
+    "lastStrokeWarn": "Plus qu’un trait !"
   },
   "de": {
     "name": "Deutsch",
@@ -2032,7 +2166,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Stopp",
+    "backToEdit": "Bearbeiten",
+    "shareRelay": "Teilen",
+    "copyInviteLink": "Einladungslink kopieren",
+    "inviteText": "In {strokes} Strichen gezeichnet (#{round}) — sieh dir das 2×-Replay an und rate!",
+    "statNoServer": "Nur URL · Kein Server (~{chars} Z.)",
+    "watchingReplay": "2×-Replay läuft…",
+    "revealChoicesNow": "4 Optionen zeigen",
+    "lastStrokeWarn": "Noch 1 Strich!"
   },
   "it": {
     "name": "Italiano",
@@ -2125,7 +2268,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Stop",
+    "backToEdit": "Torna a modificare",
+    "shareRelay": "Condividi",
+    "copyInviteLink": "Copia invito",
+    "inviteText": "Ho disegnato in {strokes} tratti (#{round}) — guarda il replay 2× e indovina!",
+    "statNoServer": "Solo URL · Nessun server (~{chars} car.)",
+    "watchingReplay": "Replay 2× in corso…",
+    "revealChoicesNow": "Mostra le 4 scelte",
+    "lastStrokeWarn": "Ultimo tratto!"
   },
   "ru": {
     "name": "Русский",
@@ -2218,7 +2370,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Стоп",
+    "backToEdit": "Изменить",
+    "shareRelay": "Поделиться",
+    "copyInviteLink": "Копировать ссылку",
+    "inviteText": "Нарисовано за {strokes} штрихов (#{round}) — посмотри повтор 2× и угадай!",
+    "statNoServer": "Только URL · Без сервера (~{chars} симв.)",
+    "watchingReplay": "Идёт повтор 2×…",
+    "revealChoicesNow": "Показать 4 варианта",
+    "lastStrokeWarn": "Остался 1 штрих!"
   },
   "tr": {
     "name": "Türkçe",
@@ -2311,7 +2472,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Durdur",
+    "backToEdit": "Düzenlemeye dön",
+    "shareRelay": "Paylaş",
+    "copyInviteLink": "Davet bağlantısını kopyala",
+    "inviteText": "{strokes} çizgide çizdim (#{round}) — 2× tekrarı izle ve tahmin et!",
+    "statNoServer": "Sadece URL · Sunucusuz (~{chars} kar.)",
+    "watchingReplay": "2× tekrar oynatılıyor…",
+    "revealChoicesNow": "4 seçeneği göster",
+    "lastStrokeWarn": "Son 1 çizgi!"
   },
   "ar": {
     "name": "العربية",
@@ -2404,7 +2574,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "إيقاف",
+    "backToEdit": "العودة للتعديل",
+    "shareRelay": "مشاركة التحدي",
+    "copyInviteLink": "نسخ رابط الدعوة",
+    "inviteText": "رسمت تحديًا في {strokes} خطوط (#{round}) — شاهد الإعادة 2× وخمّن!",
+    "statNoServer": "رابط فقط · بدون خادم (~{chars} حرف)",
+    "watchingReplay": "جارٍ تشغيل الإعادة 2×…",
+    "revealChoicesNow": "إظهار الخيارات الآن",
+    "lastStrokeWarn": "بقي خط واحد!"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2497,7 +2676,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "रोकें",
+    "backToEdit": "संपादित करें",
+    "shareRelay": "शेयर करें",
+    "copyInviteLink": "निमंत्रण लिंक कॉपी करें",
+    "inviteText": "मैंने {strokes} स्ट्रोक में बनाया (#{round}) — 2× रीप्ले देखें और अनुमान लगाएं!",
+    "statNoServer": "केवल URL · बिना सर्वर (~{chars} अक्षर)",
+    "watchingReplay": "2× रीप्ले चल रहा है…",
+    "revealChoicesNow": "अभी 4 विकल्प दिखाएं",
+    "lastStrokeWarn": "अंतिम 1 स्ट्रोक बचा है!"
   },
   "bn": {
     "name": "বাংলা",
@@ -2590,7 +2778,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "থামান",
+    "backToEdit": "সম্পাদনায় ফিরুন",
+    "shareRelay": "শেয়ার করুন",
+    "copyInviteLink": "আমন্ত্রণ লিংক কপি করুন",
+    "inviteText": "আমি {strokes} স্ট্রোকে এঁকেছি (#{round}) — 2× রিপ্লে দেখে অনুমান করুন!",
+    "statNoServer": "শুধু URL · সার্ভার ছাড়া (~{chars} অক্ষর)",
+    "watchingReplay": "2× রিপ্লে চলছে…",
+    "revealChoicesNow": "এখনই ৪টি বিকল্প দেখুন",
+    "lastStrokeWarn": "শেষ ১টি স্ট্রোক বাকি!"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2683,7 +2880,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Berhenti",
+    "backToEdit": "Kembali edit",
+    "shareRelay": "Bagikan",
+    "copyInviteLink": "Salin tautan undangan",
+    "inviteText": "Aku menggambar dalam {strokes} goresan (#{round}) — tonton replay 2× dan tebak!",
+    "statNoServer": "Hanya URL · Tanpa server (~{chars} kar.)",
+    "watchingReplay": "Memutar replay 2×…",
+    "revealChoicesNow": "Tampilkan 4 pilihan",
+    "lastStrokeWarn": "Sisa 1 goresan!"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2776,7 +2982,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "Dừng",
+    "backToEdit": "Quay lại sửa",
+    "shareRelay": "Chia sẻ",
+    "copyInviteLink": "Sao chép lời mời",
+    "inviteText": "Mình vẽ trong {strokes} nét (#{round}) — xem phát lại 2× và đoán nhé!",
+    "statNoServer": "Chỉ URL · Không máy chủ (~{chars} ký tự)",
+    "watchingReplay": "Đang phát lại 2×…",
+    "revealChoicesNow": "Hiện 4 lựa chọn ngay",
+    "lastStrokeWarn": "Còn 1 nét cuối!"
   },
   "th": {
     "name": "ไทย",
@@ -2869,7 +3084,16 @@ const messages = {
     "historyCopy": "Copy",
     "historyPlay": "Open",
     "soundOn": "Sound on",
-    "soundOff": "Muted"
+    "soundOff": "Muted",
+    "stopPreview": "หยุด",
+    "backToEdit": "กลับไปแก้ไข",
+    "shareRelay": "แชร์ต่อ",
+    "copyInviteLink": "คัดลอกลิงก์ชวนเล่น",
+    "inviteText": "ฉันวาดใน {strokes} เส้น (#{round}) — ดูรีเพลย์ 2× แล้วทายดูสิ!",
+    "statNoServer": "ใช้แค่ลิงก์ · ไม่มีเซิร์ฟเวอร์ (~{chars} ตัวอักษร)",
+    "watchingReplay": "กำลังเล่นรีเพลย์ 2×…",
+    "revealChoicesNow": "แสดง 4 ตัวเลือกทันที",
+    "lastStrokeWarn": "เหลืออีก 1 เส้น!"
   }
 };
 
@@ -3074,6 +3298,19 @@ if (typeof module !== 'undefined' && module.exports) {
   const textEncoder = new TextEncoder();
   const textDecoder = new TextDecoder('utf-8', { fatal: true });
 
+  // Truncate a string at UTF-8 code-point boundaries so encoded bytes never exceed maxBytes.
+  function truncateUtf8Bytes(str, maxBytes) {
+    let out = '';
+    let used = 0;
+    for (const ch of String(str || '')) {
+      const len = textEncoder.encode(ch).length;
+      if (used + len > maxBytes) break;
+      out += ch;
+      used += len;
+    }
+    return out;
+  }
+
   function clampByte(n) {
     const r = Math.round(n);
     return r < 0 ? 0 : r > 255 ? 255 : r;
@@ -3243,7 +3480,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const salt = (payload.salt !== undefined ? payload.salt : Math.floor(Math.random() * 65536)) & 0xffff;
     const langHint = payload.langHint === 'en' ? 1 : 0;
     const catIdx = Math.max(0, Math.min(3, Math.floor(payload.catIdx || 0)));
-    const clueText = (payload.clue || '').trim().slice(0, MAX_CLUE_LEN);
+    const clueText = truncateUtf8Bytes((payload.clue || '').trim().slice(0, MAX_CLUE_LEN), 96);
     const hasClue = clueText.length > 0;
 
     let flags = (CODEC_VERSION & 0x07) << 5;
@@ -3259,10 +3496,9 @@ if (typeof module !== 'undefined' && module.exports) {
       const pid = Math.max(0, Math.min(255, Math.floor(payload.promptId || 0)));
       out.push(pid ^ keystreamByte(salt, round, streamIdx++));
     } else {
-      const customClean = (payload.customText || '').trim().slice(0, MAX_CUSTOM_LEN);
+      const customClean = truncateUtf8Bytes((payload.customText || '').trim().slice(0, MAX_CUSTOM_LEN), 96);
       if (!customClean) throw new Error('Custom prompt cannot be empty');
       const utf8 = textEncoder.encode(customClean);
-      if (utf8.length > 96) throw new Error('Custom prompt too long');
       out.push(utf8.length ^ keystreamByte(salt, round, streamIdx++));
       for (let i = 0; i < utf8.length; i++) {
         out.push(utf8[i] ^ keystreamByte(salt, round, streamIdx++));
@@ -3270,7 +3506,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     if (hasClue) {
-      const clueBytes = textEncoder.encode(clueText).slice(0, 96);
+      const clueBytes = textEncoder.encode(clueText);
       out.push(clueBytes.length ^ keystreamByte(salt, round, streamIdx++));
       for (let i = 0; i < clueBytes.length; i++) {
         out.push(clueBytes[i] ^ keystreamByte(salt, round, streamIdx++));
@@ -3675,7 +3911,7 @@ const DoodleAudio = (() => {
 <script>
 'use strict';
 
-// Doodle Relay v001 · Beta — Main Application Controller
+// Doodle Relay v002 · Beta — Main Application Controller
 const el = id => document.getElementById(id);
 
 const STORAGE_LANG_KEY = 'doodle-relay.language';
@@ -3689,7 +3925,8 @@ const CHOICE_IDS = ['choice0', 'choice1', 'choice2', 'choice3'];
 const MAX_STROKES = DoodleCodec.MAX_STROKES;
 const CW = DoodleCodec.CANVAS_W;
 const CH = DoodleCodec.CANVAS_H;
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS_CHOICES = 2;
+const MAX_ATTEMPTS_CUSTOM = 3;
 
 // ---- Language setup ----
 const languageSelect = el('language');
@@ -3778,6 +4015,8 @@ let clearConfirmTimer = null;
 let lastClearArmed = false;
 let lastEncoded = null;
 let lastShareUrl = '';
+let lastShareLabel = '';
+let lastCountedHash = '';
 let lastDrawTime = 0;
 let lastPoint = null;
 let toastTimer = null;
@@ -3790,7 +4029,8 @@ let replayRunning = false;
 let replayPreviewingDraw = false;
 let guessModeTab = 'choices'; // 'choices' | 'type'
 let guessChoices = [];
-let guessAttemptsLeft = MAX_ATTEMPTS;
+let choicesRevealed = false;
+let guessAttemptsLeft = MAX_ATTEMPTS_CHOICES;
 let guessSolved = false;
 let guessFailed = false;
 let guessHintShown = false;
@@ -3895,13 +4135,25 @@ function renderAllStrokes(ctx, list) {
   for (const s of list) drawSmoothStroke(ctx, s);
 }
 
-// ---- Toast feedback ----
+// ---- Toast feedback (R098 Top Layer popover when supported) ----
 function showToast(msg) {
   const node = el('toast');
   node.textContent = msg;
+  if (typeof node.showPopover === 'function') {
+    try {
+      if (!node.matches(':popover-open')) node.showPopover();
+    } catch {}
+  }
   node.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => node.classList.remove('show'), 1850);
+  toastTimer = setTimeout(() => {
+    node.classList.remove('show');
+    if (typeof node.hidePopover === 'function') {
+      try {
+        if (node.matches(':popover-open')) node.hidePopover();
+      } catch {}
+    }
+  }, 1850);
 }
 
 // ---- Stroke indicator pips ----
@@ -3914,12 +4166,21 @@ for (let i = 0; i < MAX_STROKES; i++) {
   pipNodes.push(d);
 }
 
+function updatePreviewButton() {
+  const btn = el('previewBtn');
+  const label = el('previewBtnLabel');
+  btn.setAttribute('aria-pressed', String(replayPreviewingDraw));
+  label.textContent = replayPreviewingDraw ? t('stopPreview') : t('previewReplay');
+}
+
 function updateDrawControls() {
   const used = strokes.length;
+  const warn = used === MAX_STROKES - 1;
   const full = used >= MAX_STROKES;
   for (let i = 0; i < MAX_STROKES; i++) {
     const p = pipNodes[i];
-    p.classList.toggle('used', i < used && !full);
+    p.classList.toggle('used', i < used && !warn && !full);
+    p.classList.toggle('warn', i < used && warn);
     p.classList.toggle('limit', i < used && full);
   }
   el('strokeCounter').textContent = used + ' / ' + MAX_STROKES;
@@ -3929,6 +4190,7 @@ function updateDrawControls() {
   el('previewBtn').disabled = used === 0;
   el('shareBtn').disabled = used === 0;
   el('drawRoundBadge').textContent = '#' + round;
+  updatePreviewButton();
   if (!lastClearArmed) {
     el('clearBtnLabel').textContent = t('clear');
     el('clearBtn').classList.remove('confirming');
@@ -4000,6 +4262,11 @@ function startDrawing(e) {
   if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
   if (drawingPointerId !== null) return;
   DoodleAudio.unlock();
+  if (replayPreviewingDraw || replayRunning) {
+    stopReplay();
+    renderAllStrokes(drawCtx, strokes);
+    updatePreviewButton();
+  }
   if (strokes.length >= MAX_STROKES) {
     showToast(t('strokeLimitReached'));
     DoodleAudio.playWrong();
@@ -4036,7 +4303,11 @@ function moveDrawing(e) {
 
   // Keep memory bounded even for super long continuous scribbles
   if (activeStroke.points.length > 800) {
-    activeStroke.points = DoodleCodec.simplifyRDP(activeStroke.points, 1.2);
+    let simplified = DoodleCodec.simplifyRDP(activeStroke.points, 1.2);
+    if (simplified.length > 700) {
+      simplified = DoodleCodec.simplifyRDP(activeStroke.points, 2.2);
+    }
+    activeStroke.points = simplified;
   }
   renderAllStrokes(drawCtx, strokes);
   drawSmoothStroke(drawCtx, activeStroke);
@@ -4054,6 +4325,9 @@ function endDrawing(e) {
   if (finished.points.length > 0 && strokes.length < MAX_STROKES) {
     strokes.push(finished);
     DoodleAudio.playStrokeEnd(strokes.length - 1);
+    if (strokes.length === MAX_STROKES - 1) {
+      showToast(t('lastStrokeWarn'));
+    }
   }
   renderAllStrokes(drawCtx, strokes);
   updateDrawControls();
@@ -4149,15 +4423,34 @@ el('previewBtn').onclick = () => {
   if (replayPreviewingDraw) {
     stopReplay();
     renderAllStrokes(drawCtx, strokes);
+    updatePreviewButton();
     return;
   }
   replayPreviewingDraw = true;
-  animateStrokes(drawCtx, strokes, 2, null, () => {
+  updatePreviewButton();
+  animateStrokes(drawCtx, strokes, () => 2, null, () => {
     replayPreviewingDraw = false;
+    updatePreviewButton();
   });
 };
 
 // ---- Packing & Sharing ----
+function canNativeShare() {
+  return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+}
+
+function updateSharePrimaryButton() {
+  const label = el('copyLinkBtnLabel');
+  if (!label) return;
+  label.textContent = canNativeShare() ? t('shareRelay') : t('copyInviteLink');
+}
+
+function buildInviteMessage(strokeCount, roundNum) {
+  return t('inviteText')
+    .replace('{strokes}', String(strokeCount))
+    .replace('{round}', String(roundNum));
+}
+
 function buildShareUrl(hash) {
   const base = location.href.split('#')[0];
   return base + '#d=' + hash;
@@ -4169,13 +4462,26 @@ function addRecent(entry) {
   renderRecentList();
 }
 
+function recordDrawnIfNeeded() {
+  if (!lastEncoded || lastEncoded.hash === lastCountedHash) return;
+  lastCountedHash = lastEncoded.hash;
+  appState.drawnCount += 1;
+  addRecent({
+    hash: lastEncoded.hash,
+    label: lastShareLabel,
+    round,
+    strokes: lastEncoded.strokeCount,
+    ts: Date.now()
+  });
+  updateHelpStats();
+}
+
 function renderCodecStats(meta) {
   const box = el('codecStats');
   box.textContent = '';
   const items = [
     `${meta.strokeCount} / ${MAX_STROKES} ${t('strokesUsed')}`,
-    `${t('statEncoded')}: ${meta.chars} ch (${meta.bytes} B)`,
-    `${t('statSaved')}: ${meta.ratio}% (${meta.rawPoints}→${meta.simplifiedPoints})`
+    t('statNoServer').replace('{chars}', String(meta.chars))
   ];
   for (const label of items) {
     const span = document.createElement('span');
@@ -4216,21 +4522,12 @@ el('shareBtn').onclick = () => {
     });
     lastEncoded = encoded;
     lastShareUrl = buildShareUrl(encoded.hash);
+    lastShareLabel = isCustom ? customText : promptTextFor(promptId, pair);
     el('shareRoundBadge').textContent = '#' + round;
     el('shareUrlInput').value = lastShareUrl;
     renderAllStrokes(shareCtx, strokes);
     renderCodecStats(encoded);
-
-    appState.drawnCount += 1;
-    const labelText = isCustom ? customText : promptTextFor(promptId, pair);
-    addRecent({
-      hash: encoded.hash,
-      label: labelText,
-      round,
-      strokes: encoded.strokeCount,
-      ts: Date.now()
-    });
-    updateHelpStats();
+    updateSharePrimaryButton();
     DoodleAudio.playPackSuccess();
     switchView('share');
   } catch {
@@ -4274,10 +4571,32 @@ function fallbackCopy(str) {
   }
 }
 
-el('copyLinkBtn').onclick = () => {
+el('copyLinkBtn').onclick = async () => {
   DoodleAudio.unlock();
   DoodleAudio.playClick(560);
-  if (lastShareUrl) copyText(lastShareUrl);
+  if (!lastShareUrl || !lastEncoded) return;
+  const invite = buildInviteMessage(lastEncoded.strokeCount, round);
+  if (canNativeShare()) {
+    try {
+      await navigator.share({
+        title: t('appTitle'),
+        text: invite,
+        url: lastShareUrl
+      });
+      recordDrawnIfNeeded();
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  recordDrawnIfNeeded();
+  copyText(invite + '\n' + lastShareUrl);
+};
+
+el('backToEditBtn').onclick = () => {
+  DoodleAudio.unlock();
+  DoodleAudio.playClick(460);
+  switchView('draw');
 };
 
 el('shareUrlInput').onclick = () => {
@@ -4301,9 +4620,11 @@ el('dismissErrorBtn').onclick = () => {
 };
 
 function startNewDraw(nextRound) {
-  round = Math.max(1, Math.min(99, nextRound));
+  round = Math.max(1, Math.min(255, nextRound));
   strokes = [];
   isCustom = false;
+  lastEncoded = null;
+  lastShareUrl = '';
   el('customPromptInput').value = '';
   el('customClueInput').value = '';
   promptId = pickRandomPrompt(promptId);
@@ -4339,7 +4660,7 @@ function stopReplay() {
   DoodleAudio.stopScratch();
 }
 
-function animateStrokes(ctx, list, speed, progressEl, onDone) {
+function animateStrokes(ctx, list, speedOrGetter, progressEl, onDone) {
   stopReplay();
   if (!list || list.length === 0) {
     renderPaper(ctx);
@@ -4356,9 +4677,8 @@ function animateStrokes(ctx, list, speed, progressEl, onDone) {
     return;
   }
 
+  const getSpeed = typeof speedOrGetter === 'function' ? speedOrGetter : () => speedOrGetter;
   const meta = list.map(buildStrokeLengths);
-  const basePxPerSec = 360 * speed; // 1x ~ 360px/s, 2x ~ 720px/s, 4x ~ 1440px/s
-  const gapMs = Math.max(45, 220 / speed);
 
   let sIdx = 0;
   let dist = 0;
@@ -4373,6 +4693,10 @@ function animateStrokes(ctx, list, speed, progressEl, onDone) {
     if (!replayRunning) return;
     const dt = Math.min(64, Math.max(0, ts - prevTs));
     prevTs = ts;
+
+    const currentSpeed = Math.max(0.5, getSpeed());
+    const basePxPerSec = 360 * currentSpeed; // 1x ~ 360px/s, 2x ~ 720px/s, 4x ~ 1440px/s
+    const gapMs = Math.max(45, 220 / currentSpeed);
 
     if (pauseLeft > 0) {
       pauseLeft -= dt;
@@ -4448,13 +4772,28 @@ function renderGuessUI() {
   let infoLine = replayData.isCustom
     ? t('guessCustomNote')
     : t('guessHint');
-  if (replayData.clue) {
-    infoLine += ' · ' + replayData.clue;
-  } else if (guessHintShown) {
-    infoLine += ' · ' + catLabel(replayData.catIdx) + ' · ' + hintStr;
-  } else if (replayData.isCustom) {
-    infoLine += ' · ' + hintStr;
+
+  let hasMoreHint = false;
+  if (replayData.isCustom) {
+    if (replayData.clue) {
+      infoLine += ' · ' + replayData.clue;
+      if (guessHintShown && hintStr) {
+        infoLine += ' · ' + hintStr;
+      } else if (hintStr) {
+        hasMoreHint = true;
+      }
+    } else if (hintStr) {
+      // Custom prompt without clue already shows length hint; no misleading category hint.
+      infoLine += ' · ' + hintStr;
+    }
+  } else {
+    if (guessHintShown) {
+      infoLine += ' · ' + catLabel(replayData.catIdx) + (hintStr ? ' · ' + hintStr : '');
+    } else {
+      hasMoreHint = true;
+    }
   }
+
   el('guessInfoText').textContent = infoLine;
   el('attemptsBadge').textContent = guessAttemptsLeft + ' ' + t('attemptsLeft');
 
@@ -4467,7 +4806,10 @@ function renderGuessUI() {
   el('tabTypeBtn').classList.toggle('active', guessModeTab === 'type');
   el('tabTypeBtn').setAttribute('aria-selected', String(guessModeTab === 'type'));
 
-  el('choicesGrid').hidden = replayData.isCustom || guessModeTab !== 'choices';
+  const showChoiceTab = !replayData.isCustom && guessModeTab === 'choices';
+  const waitForReplay = showChoiceTab && !choicesRevealed;
+  el('choicesCurtain').hidden = !waitForReplay;
+  el('choicesGrid').hidden = !showChoiceTab || waitForReplay;
   el('typeGuessForm').hidden = !replayData.isCustom && guessModeTab !== 'type';
 
   if (!replayData.isCustom) {
@@ -4486,7 +4828,7 @@ function renderGuessUI() {
 
   el('guessActiveBox').hidden = guessSolved || guessFailed;
   el('resultBox').hidden = !(guessSolved || guessFailed);
-  el('hintBtn').hidden = guessHintShown;
+  el('hintBtn').hidden = !hasMoreHint;
 }
 
 function resetChoiceStyles() {
@@ -4509,7 +4851,8 @@ function openHashChallenge(hash) {
     guessChoices = decoded.isCustom
       ? []
       : DoodleCodec.buildChoices(decoded.promptId, decoded.salt, DOODLE_PROMPTS);
-    guessAttemptsLeft = MAX_ATTEMPTS;
+    choicesRevealed = decoded.isCustom;
+    guessAttemptsLeft = decoded.isCustom ? MAX_ATTEMPTS_CUSTOM : MAX_ATTEMPTS_CHOICES;
     guessSolved = false;
     guessFailed = false;
     guessHintShown = false;
@@ -4521,7 +4864,12 @@ function openHashChallenge(hash) {
     resetChoiceStyles();
     switchView('guess');
     renderGuessUI();
-    animateStrokes(replayCtx, decoded.strokes, replaySpeed, el('replayProgress'));
+    animateStrokes(replayCtx, decoded.strokes, () => replaySpeed, el('replayProgress'), () => {
+      if (!choicesRevealed) {
+        choicesRevealed = true;
+        renderGuessUI();
+      }
+    });
   } catch {
     el('bannerError').hidden = false;
     switchView('draw');
@@ -4531,6 +4879,7 @@ function openHashChallenge(hash) {
 function finishGuess(won) {
   guessSolved = won;
   guessFailed = !won;
+  choicesRevealed = true;
   guessElapsedSec = Math.max(1, Math.round((Date.now() - guessStartMs) / 1000));
   stopReplay();
   renderAllStrokes(replayCtx, replayData.strokes);
@@ -4554,7 +4903,7 @@ function finishGuess(won) {
   el('resultTitle').textContent = won ? t('winTitle') : t('loseTitle');
   el('resultAnswer').textContent = ansText;
   el('resultStats').textContent =
-    `#${replayData.round} · ${replayData.strokes.length} ${t('strokesUsed')} · ${guessElapsedSec}s · ${guessResultHash.length} ch`;
+    `#${replayData.round} · ${replayData.strokes.length} ${t('strokesUsed')} · ${guessElapsedSec}s`;
   renderGuessUI();
 }
 
@@ -4635,6 +4984,13 @@ el('typeGuessForm').onsubmit = e => {
   }
 };
 
+el('revealChoicesBtn').onclick = () => {
+  DoodleAudio.unlock();
+  choicesRevealed = true;
+  DoodleAudio.playClick(580);
+  renderGuessUI();
+};
+
 el('hintBtn').onclick = () => {
   DoodleAudio.unlock();
   guessHintShown = true;
@@ -4652,8 +5008,13 @@ el('speedBtn').onclick = () => {
   replaySpeed = replaySpeed === 2 ? 4 : replaySpeed === 4 ? 1 : 2;
   el('speedBtn').textContent = replaySpeed + '×';
   DoodleAudio.playClick(480 + replaySpeed * 60);
-  if (replayData) {
-    animateStrokes(replayCtx, replayData.strokes, replaySpeed, el('replayProgress'));
+  if (replayData && !replayRunning) {
+    animateStrokes(replayCtx, replayData.strokes, () => replaySpeed, el('replayProgress'), () => {
+      if (!choicesRevealed) {
+        choicesRevealed = true;
+        renderGuessUI();
+      }
+    });
   }
 };
 
@@ -4661,7 +5022,12 @@ el('replayBtn').onclick = () => {
   DoodleAudio.unlock();
   DoodleAudio.playClick(540);
   if (replayData) {
-    animateStrokes(replayCtx, replayData.strokes, replaySpeed, el('replayProgress'));
+    animateStrokes(replayCtx, replayData.strokes, () => replaySpeed, el('replayProgress'), () => {
+      if (!choicesRevealed) {
+        choicesRevealed = true;
+        renderGuessUI();
+      }
+    });
   }
 };
 
@@ -4752,12 +5118,13 @@ function exportPngCard(strokeList, opts) {
 el('shareCardBtn').onclick = () => {
   DoodleAudio.unlock();
   if (!lastEncoded || strokes.length === 0) return;
+  recordDrawnIfNeeded();
   const label = isCustom ? el('customPromptInput').value.trim() : promptTextFor(promptId, uiLangPair());
   exportPngCard(strokes, {
     round,
     statusLabel: t('promptLabel'),
     answer: label,
-    metaLine: `${strokes.length} / ${MAX_STROKES} ${t('strokesUsed')} · ${lastEncoded.chars} ch · -${lastEncoded.ratio}%`
+    metaLine: `${strokes.length} / ${MAX_STROKES} ${t('strokesUsed')}`
   });
 };
 
@@ -4768,7 +5135,7 @@ el('resultCardBtn').onclick = () => {
     round: replayData.round,
     statusLabel: guessSolved ? t('winTitle') : t('loseTitle'),
     answer: targetAnswerText(),
-    metaLine: `${replayData.strokes.length} / ${MAX_STROKES} ${t('strokesUsed')} · ${guessElapsedSec}s · ${guessResultHash.length} ch`
+    metaLine: `${replayData.strokes.length} / ${MAX_STROKES} ${t('strokesUsed')} · ${guessElapsedSec}s`
   });
 };
 
@@ -4867,6 +5234,7 @@ function translate() {
   updateHelpStats();
   renderPrompt();
   updateDrawControls();
+  updateSharePrimaryButton();
   if (lastEncoded && mode === 'share') renderCodecStats(lastEncoded);
   if (replayData && mode === 'guess') renderGuessUI();
   renderRecentList();
@@ -4900,6 +5268,24 @@ el('help').onclick = () => {
 window.addEventListener('hashchange', () => {
   const m = /^#d=(.+)$/.exec(location.hash);
   if (m) openHashChallenge(m[1]);
+});
+
+// Desktop keyboard shortcuts while drawing (Ctrl/⌘+Z undo, 1-4 ink colors)
+document.addEventListener('keydown', e => {
+  if (mode !== 'draw' || helpDialog.open) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+    if (strokes.length > 0) {
+      e.preventDefault();
+      el('undoBtn').click();
+    }
+    return;
+  }
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key >= '1' && e.key <= '4') {
+    const idx = Number(e.key) - 1;
+    if (COLOR_IDS[idx]) el(COLOR_IDS[idx]).click();
+  }
 });
 
 // ---- Initial Boot ----
