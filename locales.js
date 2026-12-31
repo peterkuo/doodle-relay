@@ -101,7 +101,8 @@ const messages = {
     "statNoServer": "URL-only · No server (~{chars} chars)",
     "watchingReplay": "Watching 2× replay…",
     "revealChoicesNow": "Show 4 Choices Now",
-    "lastStrokeWarn": "1 stroke left!"
+    "lastStrokeWarn": "1 stroke left!",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -203,7 +204,8 @@ const messages = {
     "statNoServer": "純網址載入 · 免經伺服器（約 {chars} 字）",
     "watchingReplay": "2× 動畫播放中…先猜猜看！",
     "revealChoicesNow": "提前搶答顯示選項",
-    "lastStrokeWarn": "剩最後 1 筆！"
+    "lastStrokeWarn": "剩最後 1 筆！",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -305,7 +307,8 @@ const messages = {
     "statNoServer": "纯网址加载 · 无需服务器（约 {chars} 字）",
     "watchingReplay": "2× 动画播放中…先猜猜看！",
     "revealChoicesNow": "提前抢答显示选项",
-    "lastStrokeWarn": "还剩最后 1 笔！"
+    "lastStrokeWarn": "还剩最后 1 笔！",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -407,7 +410,8 @@ const messages = {
     "statNoServer": "URLのみ・サーバー不要（約{chars}文字）",
     "watchingReplay": "2倍速リプレイ再生中…",
     "revealChoicesNow": "今すぐ4択を見る",
-    "lastStrokeWarn": "残り1画！"
+    "lastStrokeWarn": "残り1画！",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -509,7 +513,8 @@ const messages = {
     "statNoServer": "URL 전용 · 서버 없음 (약 {chars}자)",
     "watchingReplay": "2배속 리플레이 재생 중…",
     "revealChoicesNow": "지금 4지선다 보기",
-    "lastStrokeWarn": "마지막 1획 남음!"
+    "lastStrokeWarn": "마지막 1획 남음!",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -611,7 +616,8 @@ const messages = {
     "statNoServer": "Solo URL · Sin servidor (~{chars} car.)",
     "watchingReplay": "Viendo replay 2×…",
     "revealChoicesNow": "Mostrar 4 opciones",
-    "lastStrokeWarn": "¡Queda 1 trazo!"
+    "lastStrokeWarn": "¡Queda 1 trazo!",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -713,7 +719,8 @@ const messages = {
     "statNoServer": "Só URL · Sem servidor (~{chars} car.)",
     "watchingReplay": "Assistindo replay 2×…",
     "revealChoicesNow": "Mostrar 4 opções",
-    "lastStrokeWarn": "Falta 1 traço!"
+    "lastStrokeWarn": "Falta 1 traço!",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -815,7 +822,8 @@ const messages = {
     "statNoServer": "URL seule · Sans serveur (~{chars} car.)",
     "watchingReplay": "Lecture du replay 2×…",
     "revealChoicesNow": "Afficher les 4 choix",
-    "lastStrokeWarn": "Plus qu’un trait !"
+    "lastStrokeWarn": "Plus qu’un trait !",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -917,7 +925,8 @@ const messages = {
     "statNoServer": "Nur URL · Kein Server (~{chars} Z.)",
     "watchingReplay": "2×-Replay läuft…",
     "revealChoicesNow": "4 Optionen zeigen",
-    "lastStrokeWarn": "Noch 1 Strich!"
+    "lastStrokeWarn": "Noch 1 Strich!",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -1019,7 +1028,8 @@ const messages = {
     "statNoServer": "Solo URL · Nessun server (~{chars} car.)",
     "watchingReplay": "Replay 2× in corso…",
     "revealChoicesNow": "Mostra le 4 scelte",
-    "lastStrokeWarn": "Ultimo tratto!"
+    "lastStrokeWarn": "Ultimo tratto!",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -1121,7 +1131,8 @@ const messages = {
     "statNoServer": "Только URL · Без сервера (~{chars} симв.)",
     "watchingReplay": "Идёт повтор 2×…",
     "revealChoicesNow": "Показать 4 варианта",
-    "lastStrokeWarn": "Остался 1 штрих!"
+    "lastStrokeWarn": "Остался 1 штрих!",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -1223,7 +1234,8 @@ const messages = {
     "statNoServer": "Sadece URL · Sunucusuz (~{chars} kar.)",
     "watchingReplay": "2× tekrar oynatılıyor…",
     "revealChoicesNow": "4 seçeneği göster",
-    "lastStrokeWarn": "Son 1 çizgi!"
+    "lastStrokeWarn": "Son 1 çizgi!",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1325,7 +1337,8 @@ const messages = {
     "statNoServer": "رابط فقط · بدون خادم (~{chars} حرف)",
     "watchingReplay": "جارٍ تشغيل الإعادة 2×…",
     "revealChoicesNow": "إظهار الخيارات الآن",
-    "lastStrokeWarn": "بقي خط واحد!"
+    "lastStrokeWarn": "بقي خط واحد!",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1427,7 +1440,8 @@ const messages = {
     "statNoServer": "केवल URL · बिना सर्वर (~{chars} अक्षर)",
     "watchingReplay": "2× रीप्ले चल रहा है…",
     "revealChoicesNow": "अभी 4 विकल्प दिखाएं",
-    "lastStrokeWarn": "अंतिम 1 स्ट्रोक बचा है!"
+    "lastStrokeWarn": "अंतिम 1 स्ट्रोक बचा है!",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1529,7 +1543,8 @@ const messages = {
     "statNoServer": "শুধু URL · সার্ভার ছাড়া (~{chars} অক্ষর)",
     "watchingReplay": "2× রিপ্লে চলছে…",
     "revealChoicesNow": "এখনই ৪টি বিকল্প দেখুন",
-    "lastStrokeWarn": "শেষ ১টি স্ট্রোক বাকি!"
+    "lastStrokeWarn": "শেষ ১টি স্ট্রোক বাকি!",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1631,7 +1646,8 @@ const messages = {
     "statNoServer": "Hanya URL · Tanpa server (~{chars} kar.)",
     "watchingReplay": "Memutar replay 2×…",
     "revealChoicesNow": "Tampilkan 4 pilihan",
-    "lastStrokeWarn": "Sisa 1 goresan!"
+    "lastStrokeWarn": "Sisa 1 goresan!",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1733,7 +1749,8 @@ const messages = {
     "statNoServer": "Chỉ URL · Không máy chủ (~{chars} ký tự)",
     "watchingReplay": "Đang phát lại 2×…",
     "revealChoicesNow": "Hiện 4 lựa chọn ngay",
-    "lastStrokeWarn": "Còn 1 nét cuối!"
+    "lastStrokeWarn": "Còn 1 nét cuối!",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1835,7 +1852,8 @@ const messages = {
     "statNoServer": "ใช้แค่ลิงก์ · ไม่มีเซิร์ฟเวอร์ (~{chars} ตัวอักษร)",
     "watchingReplay": "กำลังเล่นรีเพลย์ 2×…",
     "revealChoicesNow": "แสดง 4 ตัวเลือกทันที",
-    "lastStrokeWarn": "เหลืออีก 1 เส้น!"
+    "lastStrokeWarn": "เหลืออีก 1 เส้น!",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
